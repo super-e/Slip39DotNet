@@ -8,6 +8,25 @@
       "stage": "status",
       "from": "ready",
       "to": "specced"
+    },
+    {
+      "at": "2026-12-07T14:21:40.218Z",
+      "stage": "status",
+      "from": "specced",
+      "to": "building"
+    },
+    {
+      "at": "2026-12-07T14:29:43.094Z",
+      "stage": "build",
+      "round": 1,
+      "branch": "worktree-agent-a7d452225118b93bb",
+      "worktree": "C:/Users/Enrico/Documents/Progetti Claude Code/Slip39DotNet/.claude/worktrees/agent-a7d452225118b93bb"
+    },
+    {
+      "at": "2026-12-07T14:29:45.495Z",
+      "stage": "status",
+      "from": "building",
+      "to": "reviewing"
     }
   ]
 }
