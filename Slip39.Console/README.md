@@ -32,6 +32,7 @@ dotnet run --project Slip39.Console.csproj -- [command] [options]
 | `split` | Split a secret into SLIP-0039 shares |
 | `split-xpriv` | Split a BIP32 extended private key into SLIP-0039 shares |
 | `combine` | Combine SLIP-0039 shares to recover secret |
+| `version` / `--version` | Print the tool name and informational version |
 | `info` | Display detailed information about a share |
 | `validate` | Validate SLIP-0039 share checksums, and cross-check shares |
 | `generate` | Generate a random secret and split it |
