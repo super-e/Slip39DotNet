@@ -1,0 +1,16 @@
+{
+  "ticket": "T-005",
+  "title": "Quote CLAUDE_PLUGIN_ROOT in the *.cs editChecks command so it survives repo paths with spaces",
+  "startedAt": "2026-12-07T15:04:57.144Z",
+  "events": [
+    {
+      "at": "2026-12-07T15:04:57.149Z",
+      "stage": "needs-human",
+      "from": "ready",
+      "to": "needs-human",
+      "note": "builder rules forbid editing factory/ and .claude/, which are the only files this ticket changes; a person must make the two one-line edits or authorize the builder"
+    }
+  ],
+  "outcome": "needs-human",
+  "finishedAt": "2026-12-07T15:04:57.149Z"
+}

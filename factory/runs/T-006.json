@@ -1,0 +1,13 @@
+{
+  "ticket": "T-006",
+  "title": "Ignore Git Bash crash dumps (*.stackdump) so a stray file can't block a factory merge",
+  "startedAt": "2026-12-07T15:04:57.834Z",
+  "events": [
+    {
+      "at": "2026-12-07T15:04:57.838Z",
+      "stage": "status",
+      "from": "ready",
+      "to": "specced"
+    }
+  ]
+}
