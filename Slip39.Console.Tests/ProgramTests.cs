@@ -116,6 +116,78 @@ public class ProgramTests
         Assert.Empty(ExtractMnemonics(result.StdOut));
     }
 
+    // ------------------------------------------------------------- split --secret -
+
+    static readonly string[] SplitFromStdin = ["split", "--secret", "-", "--threshold", "2", "--shares", "3"];
+
+    static bool MentionsStdin(string text) =>
+        text.Contains("stdin", StringComparison.OrdinalIgnoreCase) ||
+        text.Contains("standard input", StringComparison.OrdinalIgnoreCase);
+
+    [Fact]
+    public void Split_SecretFromStdin_RoundTrips()
+    {
+        var split = CliRunner.RunWithStdin("  00112233445566778899aabbccddeeff\r\n", SplitFromStdin);
+        Assert.Equal(Program.ExitSuccess, split.ExitCode);
+
+        var mnemonics = ExtractMnemonics(split.StdOut);
+        Assert.Equal(3, mnemonics.Count);
+
+        var combine = CliRunner.Run("combine", mnemonics[0], mnemonics[1]);
+        Assert.Equal(Program.ExitSuccess, combine.ExitCode);
+        Assert.Contains("00112233445566778899aabbccddeeff", combine.StdOut, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("  \r\n")]
+    public void Split_EmptyStdin_FailsMentioningStandardInput(string stdin)
+    {
+        var result = CliRunner.RunWithStdin(stdin, SplitFromStdin);
+
+        Assert.Equal(Program.ExitFailure, result.ExitCode);
+        Assert.Empty(ExtractMnemonics(result.StdOut));
+        Assert.True(MentionsStdin(result.StdErr), result.StdErr);
+    }
+
+    [Fact]
+    public void Split_NonHexStdin_FailsWithoutEchoingInput()
+    {
+        const string input = "00112233445566778899aabbccddeefg";
+        var result = CliRunner.RunWithStdin(input + "\n", SplitFromStdin);
+
+        Assert.Equal(Program.ExitFailure, result.ExitCode);
+        Assert.Empty(ExtractMnemonics(result.StdOut));
+        Assert.True(MentionsStdin(result.StdErr), result.StdErr);
+        Assert.DoesNotContain(input, result.StdErr, StringComparison.Ordinal);
+        Assert.DoesNotContain("0011223344556677", result.StdErr, StringComparison.Ordinal);
+        Assert.DoesNotContain(input, result.StdOut, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Split_LiteralSecret_IgnoresStdin()
+    {
+        var split = CliRunner.RunWithStdin("ffeeddccbbaa99887766554433221100\n",
+            "split", "--secret", "00112233445566778899aabbccddeeff", "--threshold", "2", "--shares", "3");
+        Assert.Equal(Program.ExitSuccess, split.ExitCode);
+
+        var mnemonics = ExtractMnemonics(split.StdOut);
+        var combine = CliRunner.Run("combine", mnemonics[0], mnemonics[1]);
+        Assert.Equal(Program.ExitSuccess, combine.ExitCode);
+        Assert.Contains("00112233445566778899aabbccddeeff", combine.StdOut, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("ffeeddccbbaa99887766554433221100", combine.StdOut, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void SplitHelp_DocumentsSecretFromStdin()
+    {
+        var result = CliRunner.Run("split", "--help");
+
+        Assert.Equal(Program.ExitSuccess, result.ExitCode);
+        Assert.Contains("--secret -", result.StdOut, StringComparison.Ordinal);
+        Assert.True(MentionsStdin(result.StdOut));
+    }
+
     // ------------------------------------------------------------- split / combine
 
     [Fact]

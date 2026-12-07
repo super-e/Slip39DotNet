@@ -223,6 +223,23 @@ static class Program
             return ExitFailure;
         }
 
+        // `--secret -` keeps the secret out of the shell history and the process list.
+        // Never echo what was read: a malformed value is most likely a mistyped secret.
+        if (secretHex == "-")
+        {
+            secretHex = SystemConsole.In.ReadToEnd().Trim();
+            if (secretHex.Length == 0)
+            {
+                SystemConsole.Error.WriteLine("Error: --secret - expects the hex secret on standard input (stdin), but standard input was empty");
+                return ExitFailure;
+            }
+            if (!IsValidHex(secretHex))
+            {
+                SystemConsole.Error.WriteLine("Error: the secret read from standard input (stdin) is not a valid hex string");
+                return ExitFailure;
+            }
+        }
+
         byte[]? secret = null;
         try
         {
@@ -293,11 +310,21 @@ static class Program
         }
         finally
         {
-            // The secret was handed to us on the command line and lives on in the shell's
+            // A secret given on the command line lives on in the shell's
             // history either way, but there is no reason to leave a second copy sitting in
             // this process's heap once the shares have been produced.
             if (secret != null) CryptographicOperations.ZeroMemory(secret);
         }
+    }
+
+    static bool IsValidHex(string value)
+    {
+        if (value.Length % 2 != 0) return false;
+        foreach (char c in value)
+        {
+            if (!Uri.IsHexDigit(c)) return false;
+        }
+        return true;
     }
 
     static List<Slip39ShareGeneration.GroupConfig> ParseGroupConfigurations(List<string> groupConfigs)
@@ -350,7 +377,9 @@ static class Program
         SystemConsole.WriteLine("  slip39 split --secret <hex> [options]\n");
         
         SystemConsole.WriteLine("Required Arguments:");
-        SystemConsole.WriteLine("  --secret <hex>     Hexadecimal secret to split (32 or 64 hex chars for 128/256-bit)\n");
+        SystemConsole.WriteLine("  --secret <hex>     Hexadecimal secret to split (32 or 64 hex chars for 128/256-bit)");
+        SystemConsole.WriteLine("                     Use '--secret -' to read the hex secret from standard input (stdin),");
+        SystemConsole.WriteLine("                     which keeps it out of shell history and the process list\n");
         
         SystemConsole.WriteLine("Single Group Mode (Simple):");
         SystemConsole.WriteLine("  --threshold <n>    Number of shares needed to recover (default: 2)");
@@ -371,6 +400,9 @@ static class Program
         SystemConsole.WriteLine();
         SystemConsole.WriteLine("  # Simple single group (2-of-3):");
         SystemConsole.WriteLine("  slip39 split --secret 458d0765afec7bb0fb45a50a84d5bf74d75a2b1e69fd79015ce2bb23a9ce9ef3 --threshold 2 --shares 3");
+        SystemConsole.WriteLine();
+        SystemConsole.WriteLine("  # Read the secret from standard input:");
+        SystemConsole.WriteLine("  cat secret.txt | slip39 split --secret - --threshold 2 --shares 3");
         SystemConsole.WriteLine();
         SystemConsole.WriteLine("  # Multi-group configuration requiring 2 groups:");
         SystemConsole.WriteLine("  slip39 split --secret 1234abcd --group-threshold 2 --groups \"2-of-3,3-of-5,1-of-1\"");
