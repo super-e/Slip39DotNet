@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# The factory CLI. Claude Code puts this directory on the PATH of its Bash tool
+# while the plugin is enabled, so every station calls `factory <command>`.
+# Node 22.18+ runs the TypeScript source directly (type stripping is on by
+# default), which is why the plugin requires that version.
+set -euo pipefail
+here=$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+exec node "$here/../scripts/cli.ts" "$@"
