@@ -27,6 +27,25 @@
       "stage": "status",
       "from": "building",
       "to": "reviewing"
+    },
+    {
+      "at": "2026-12-07T14:39:42.131Z",
+      "stage": "evaluate",
+      "round": 1,
+      "verdict": "PASS",
+      "feedback": ""
+    },
+    {
+      "at": "2026-12-07T14:40:02.877Z",
+      "stage": "approve",
+      "decision": "MERGE",
+      "reason": "escalation check clean, spec needs no human, README line 5 plus new tests"
+    },
+    {
+      "at": "2026-12-07T14:40:03.424Z",
+      "stage": "status",
+      "from": "reviewing",
+      "to": "approved"
     }
   ]
 }
