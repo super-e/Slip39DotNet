@@ -52,7 +52,7 @@ dotnet run -- split --secret <hex> [options]
 ```
 
 **Options:**
-- `--secret <hex>` - Hexadecimal secret to split (required)
+- `--secret <hex>` - Hexadecimal secret to split (required). Pass `-` to read the hex secret from standard input instead (surrounding whitespace is trimmed). This keeps the secret out of your shell history and the process list.
 
 **Single Group Mode (Simple):**
 - `--threshold <n>` - Number of shares needed to recover (default: 2)
@@ -73,6 +73,9 @@ dotnet run -- split --secret <hex> [options]
 ```bash
 # Split a 256-bit secret into 3 shares, requiring 2 to recover
 dotnet run -- split --secret 458d0765afec7bb0fb45a50a84d5bf74d75a2b1e69fd79015ce2bb23a9ce9ef3 --threshold 2 --shares 3
+
+# Read the secret from standard input
+cat secret.txt | dotnet run -- split --secret - --threshold 2 --shares 3
 
 # Split with custom passphrase and higher security
 dotnet run -- split --secret 1234abcd --threshold 3 --shares 5 --passphrase mypass --iterations 4

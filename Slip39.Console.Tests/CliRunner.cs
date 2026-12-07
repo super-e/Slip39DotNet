@@ -30,7 +30,11 @@ public sealed record CliResult(int ExitCode, string StdOut, string StdErr)
 /// </remarks>
 public static class CliRunner
 {
-    public static CliResult Run(params string[] args)
+    /// <summary>Runs the CLI with an empty standard input, so no test can block on the real console.</summary>
+    public static CliResult Run(params string[] args) => RunWithStdin("", args);
+
+    /// <summary>Runs the CLI with <paramref name="stdin"/> as standard input.</summary>
+    public static CliResult RunWithStdin(string stdin, params string[] args)
     {
         // Declared with `using` so they are disposed when the method returns — which happens
         // after the finally below has already pointed Console back at the real streams, so
@@ -40,11 +44,13 @@ public static class CliRunner
 
         var previousOut = SystemConsole.Out;
         var previousError = SystemConsole.Error;
+        var previousIn = SystemConsole.In;
 
         try
         {
             SystemConsole.SetOut(stdout);
             SystemConsole.SetError(stderr);
+            SystemConsole.SetIn(new StringReader(stdin));
 
             int exitCode = Program.Run(args);
             return new CliResult(exitCode, stdout.ToString(), stderr.ToString());
@@ -53,6 +59,7 @@ public static class CliRunner
         {
             SystemConsole.SetOut(previousOut);
             SystemConsole.SetError(previousError);
+            SystemConsole.SetIn(previousIn);
         }
     }
 }
