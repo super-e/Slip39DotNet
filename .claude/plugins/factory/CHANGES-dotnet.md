@@ -17,3 +17,10 @@ Verified on a simulated repo (no LLM involved): preflight, next/add, escalation
 rules (glob, rename into/out of protected path, migrations), merge queue exit
 codes 0/3/4, report, and the edit hook (blocking with exit 2, skipping before restore).
 Not verified here: a live `/factory:run` with real agents, and a real `dotnet` build.
+
+## SonarCloud fixes (PR #32 review)
+- `--body-file` is read only from inside the repo or the system temp folder (was: any path an agent passed).
+- Ticket ids must match `T-<digits>`, so an id can never become a path under `factory/runs/`.
+- Frontmatter parsed with `indexOf` instead of a lazy backtracking regex.
+- git runs from a fixed system path (`/usr/bin`, `/usr/local/bin`, `/opt/homebrew/bin`), override with `FACTORY_GIT`.
+- Small cleanups: `TERMINAL` is a `Set`, `replaceAll`, `String.raw`, `RegExp.exec`, escalation check split into helpers, default `case` in `listen-issues.sh`.

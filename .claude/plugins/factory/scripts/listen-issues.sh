@@ -89,6 +89,7 @@ process_issue() {
   case "$status" in
     merged) summary+=" The change is merged into the default branch locally." ;;
     needs-human) summary+=" It needs a person: run \`/factory:board\` to see why, then \`/factory:approve $id\` or \`/factory:reject $id <reason>\`." ;;
+    *) summary+=" Run \`/factory:board\` for details." ;;
   esac
   [[ -n "$cost" ]] && summary+=" Estimated cost of the run: \$$cost."
   gh issue comment "$number" --body "$summary" >/dev/null

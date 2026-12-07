@@ -18,11 +18,20 @@
 //   report                          yield, rework and escalation numbers
 //
 import { execFileSync, execSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, readdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, relative, isAbsolute } from "node:path";
 import { parseArgs } from "node:util";
 
-const ROOT = execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim();
+// Run git from a fixed system directory instead of whatever comes first on PATH,
+// so a writable folder early in PATH cannot substitute its own `git`.
+// FACTORY_GIT overrides it for unusual installs.
+const GIT =
+  process.env.FACTORY_GIT ??
+  ["/usr/bin/git", "/usr/local/bin/git", "/opt/homebrew/bin/git", "/bin/git"].find((p) => existsSync(p)) ??
+  "/usr/bin/git";
+
+const ROOT = execFileSync(GIT, ["rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim();
 const FACTORY = join(ROOT, "factory");
 const TICKETS = join(FACTORY, "tickets");
 const SPECS = join(FACTORY, "specs");
@@ -39,7 +48,7 @@ const STATUSES = [
   "rejected",
 ] as const;
 type Status = (typeof STATUSES)[number];
-const TERMINAL: Status[] = ["merged", "rejected"];
+const TERMINAL: ReadonlySet<Status> = new Set<Status>(["merged", "rejected"]);
 
 interface Config {
   defaultBranch: string;
@@ -89,14 +98,19 @@ const config = JSON.parse(readFileSync(CONFIG_PATH, "utf8")) as Config;
 
 function parseTicket(file: string): Ticket {
   const raw = readFileSync(file, "utf8");
-  const match = raw.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
-  if (!match) throw new Error(`${file} has no frontmatter`);
+  // Split the frontmatter with indexOf rather than a lazy regex: linear time on any input.
+  const end = raw.startsWith("---\n") ? raw.indexOf("\n---", 3) : -1;
+  if (end < 0) throw new Error(`${file} has no frontmatter`);
+  const head = raw.slice(4, end);
+  const rest = raw.slice(end + 4).replace(/^\n/, "");
   const fields: Record<string, string> = {};
-  for (const line of match[1].split("\n")) {
-    const kv = line.match(/^(\w+):\s*(.*)$/);
+  for (const line of head.split("\n")) {
+    const kv = /^(\w+):\s*(.*)$/.exec(line);
     if (kv) fields[kv[1]] = kv[2].trim();
   }
   const deps = (fields.depends_on ?? "[]").replace(/[[\]]/g, "").split(",").map((s) => s.trim()).filter(Boolean);
+  // The id becomes a file name under factory/runs/, so it must not carry a path.
+  if (!/^T-\d{1,6}$/.test(fields.id ?? "")) throw new Error(`${file} has an invalid id '${fields.id}'`);
   return {
     id: fields.id,
     title: fields.title,
@@ -105,7 +119,7 @@ function parseTicket(file: string): Ticket {
     priority: Number(fields.priority ?? 5),
     depends_on: deps,
     source: fields.source ?? "manual",
-    body: match[2].trim(),
+    body: rest.trim(),
     file,
   };
 }
@@ -155,7 +169,7 @@ function readRun(t: Ticket): RunRecord {
 function appendEvent(t: Ticket, stage: string, data: Record<string, unknown> = {}): void {
   const run = readRun(t);
   run.events.push({ at: now(), stage, ...data });
-  if (TERMINAL.includes(t.status) || stage === "needs-human") {
+  if (TERMINAL.has(t.status) || stage === "needs-human") {
     run.outcome = t.status === "merged" || t.status === "rejected" ? t.status : "needs-human";
     run.finishedAt = now();
   }
@@ -166,7 +180,7 @@ function appendEvent(t: Ticket, stage: string, data: Record<string, unknown> = {
 
 function git(args: string[], opts: { allowFail?: boolean } = {}): { ok: boolean; out: string } {
   try {
-    const out = execFileSync("git", args, { cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+    const out = execFileSync(GIT, args, { cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
     return { ok: true, out: out.trimEnd() };
   } catch (err) {
     if (!opts.allowFail) throw err;
@@ -262,10 +276,10 @@ function add(argv: string[]): void {
   if (!values.title) fail("add needs --title");
   const ids = allTickets().map((t) => Number(t.id.replace("T-", ""))).filter(Number.isFinite);
   const id = `T-${String((ids.length ? Math.max(...ids) : 0) + 1).padStart(3, "0")}`;
-  const body = values["body-file"] ? readFileSync(values["body-file"], "utf8") : (values.body ?? "");
+  const body = values["body-file"] ? readBodyFile(values["body-file"]) : (values.body ?? "");
   const ticket: Ticket = {
     id,
-    title: values.title.replace(/\n/g, " "),
+    title: values.title.replaceAll("\n", " "),
     status: "ready",
     type: values.type!,
     priority: Number(values.priority),
@@ -276,6 +290,19 @@ function add(argv: string[]): void {
   };
   writeTicket(ticket);
   console.log(id);
+}
+
+// --body-file comes from an agent's command line. Only read files inside this
+// repository or the system temp folder (where listen-issues.sh writes them), so a
+// confused or steered agent cannot copy ~/.ssh or similar into a committed ticket.
+function readBodyFile(path: string): string {
+  const real = realpathSync(path);
+  const inside = (dir: string) => {
+    const rel = relative(realpathSync(dir), real);
+    return rel !== "" && !rel.startsWith("..") && !isAbsolute(rel);
+  };
+  if (!inside(ROOT) && !inside(tmpdir())) fail(`--body-file must be inside the repository or ${tmpdir()}`);
+  return readFileSync(real, "utf8");
 }
 
 function log(id: string, stage: string, json?: string): void {
@@ -298,7 +325,7 @@ function globToRegExp(glob: string): RegExp {
       if (glob[i + 1] === "/") { i++; re += "(?:.*/)?"; } else re += ".*";
     } else if (c === "*") re += "[^/]*";
     else if (c === "?") re += "[^/]";
-    else re += c.replace(/[.+^${}()|[\]\\]/g, "\\$&");
+    else re += c.replace(/[.+^${}()|[\]\\]/g, String.raw`\$&`);
   }
   return new RegExp(`^${re}$`);
 }
@@ -320,21 +347,31 @@ function escalationCheck(branch: string): void {
     const [a, d] = row.split("\t");
     return sum + (Number(a) || 0) + (Number(d) || 0);
   }, 0);
-  const reasons: string[] = [];
-  for (const row of files) {
-    const [kind, ...paths] = row.split("\t");
-    if (kind.startsWith("D")) reasons.push(`deletes ${paths[0]}`);
-    if (kind.startsWith("R")) reasons.push(`renames ${paths[0]} -> ${paths[1]}`);
-    if (kind.startsWith("T")) reasons.push(`changes file type of ${paths[0]}`);
-    for (const path of paths) {
-      const hit = protectedBy(path);
-      if (hit) reasons.push(`touches protected path ${path} (rule ${hit})`);
-      if (config.migrations && path.startsWith(config.migrations.path)) reasons.push(...migrationRisks(kind, path, branch));
-    }
-  }
+  const reasons = files.flatMap((row) => rowRisks(row, branch));
   if (lines > config.maxDiffLines) reasons.push(`diff is ${lines} lines (limit ${config.maxDiffLines})`);
   const unique = [...new Set(reasons)];
   console.log(JSON.stringify({ branch, files: files.length, diffLines: lines, mustEscalate: unique.length > 0, reasons: unique }, null, 2));
+}
+
+function rowRisks(row: string, branch: string): string[] {
+  const [kind, ...paths] = row.split("\t");
+  const reasons: string[] = [];
+  const kindRule: Record<string, string> = {
+    D: `deletes ${paths[0]}`,
+    R: `renames ${paths[0]} -> ${paths[1]}`,
+    T: `changes file type of ${paths[0]}`,
+  };
+  if (kindRule[kind[0]]) reasons.push(kindRule[kind[0]]);
+  for (const path of paths) reasons.push(...pathRisks(kind, path, branch));
+  return reasons;
+}
+
+function pathRisks(kind: string, path: string, branch: string): string[] {
+  const reasons: string[] = [];
+  const hit = protectedBy(path);
+  if (hit) reasons.push(`touches protected path ${path} (rule ${hit})`);
+  if (config.migrations && path.startsWith(config.migrations.path)) reasons.push(...migrationRisks(kind, path, branch));
+  return reasons;
 }
 
 // A new migration that only adds things can merge without a human. Editing a
@@ -343,7 +380,7 @@ function escalationCheck(branch: string): void {
 function migrationRisks(kind: string, path: string, branch: string): string[] {
   if (!kind.startsWith("A")) return [`edits existing migration ${path}`];
   const sql = git(["show", `${branch}:${path}`]).out;
-  const hit = sql.match(new RegExp(config.migrations!.destructive, "i"));
+  const hit = new RegExp(config.migrations!.destructive, "i").exec(sql);
   const word = hit?.[1] ?? hit?.[0];
   return word ? [`migration ${path} contains ${word.toUpperCase()}`] : [];
 }
