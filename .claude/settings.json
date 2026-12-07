@@ -1,0 +1,41 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(factory *)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git show *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git merge *)",
+      "Bash(git branch *)",
+      "Bash(git rev-parse *)",
+      "Bash(git worktree list *)",
+      "Bash(ls *)",
+      "Bash(cat *)",
+      "Bash(mkdir *)",
+      "Bash(dotnet build *)",
+      "Bash(dotnet test *)",
+      "Bash(dotnet restore *)",
+      "Bash(dotnet format *)"
+    ],
+    "deny": [
+      "Bash(git push *)",
+      "Bash(git reset --hard *)",
+      "Bash(rm -rf *)",
+      "Bash(curl *)",
+      "Bash(wget *)",
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Bash(dotnet nuget push *)",
+      "Bash(dotnet add * package *)",
+      "Read(./**/appsettings.*.local.json)",
+      "Read(./**/*.pfx)",
+      "Read(./**/*.macaroon)"
+    ]
+  },
+  "worktree": {
+    "baseRef": "head"
+  }
+}

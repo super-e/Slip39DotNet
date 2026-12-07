@@ -377,3 +377,9 @@ FodyWeavers.xsd
 
 # JetBrains Rider
 *.sln.iml
+
+# AI software factory
+.claude/worktrees/
+.factory/
+factory/evidence/*
+!factory/evidence/.gitkeep

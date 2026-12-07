@@ -1,0 +1,37 @@
+{
+  "defaultBranch": "main",
+  "maxParallel": 1,
+  "maxRounds": 2,
+  "commands": {
+    "setup": "dotnet restore",
+    "check": "dotnet build --no-restore -nologo -v q && dotnet test --no-build --nologo -v q",
+    "e2e": "true",
+    "screenshot": "true"
+  },
+  "editChecks": {
+    "*.cs": "${CLAUDE_PLUGIN_ROOT}/scripts/dotnet-edit-check.sh {file}"
+  },
+  "alwaysEscalate": [
+    ".claude/",
+    "factory/",
+    ".github/",
+    "**/*.csproj",
+    "*.sln",
+    "coverlet.runsettings",
+    ".editorconfig",
+    "LICENSE",
+    "SECURITY.md",
+    "slip-0039.md",
+    "Slip39.Core/wordlist.txt",
+    "Slip39.Core/Wordlist.cs",
+    "Slip39.Core.Tests/vectors.json",
+    "Slip39.Core.Tests/interop-vectors.json",
+    "Slip39.Core/Slip39Encryption.cs",
+    "Slip39.Core/GaloisField256.cs",
+    "Slip39.Core/PolynomialInterpolation.cs",
+    "Slip39.Core/Rs1024Checksum.cs",
+    "Slip39.Core/Bip32MasterKey.cs",
+    "Slip39.Core/Slip39Passphrase.cs"
+  ],
+  "maxDiffLines": 300
+}
