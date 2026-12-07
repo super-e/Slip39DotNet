@@ -1,0 +1,13 @@
+{
+  "ticket": "T-001",
+  "title": "Add a --version option to the CLI",
+  "startedAt": "2026-12-07T13:54:40.009Z",
+  "events": [
+    {
+      "at": "2026-12-07T13:54:40.019Z",
+      "stage": "status",
+      "from": "ready",
+      "to": "specced"
+    }
+  ]
+}
