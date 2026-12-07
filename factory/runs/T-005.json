@@ -9,8 +9,15 @@
       "from": "ready",
       "to": "needs-human",
       "note": "builder rules forbid editing factory/ and .claude/, which are the only files this ticket changes; a person must make the two one-line edits or authorize the builder"
+    },
+    {
+      "at": "2026-12-07T15:43:12.277Z",
+      "stage": "status",
+      "from": "needs-human",
+      "to": "merged",
+      "note": "Fixed by hand (human-escalated): quoted CLAUDE_PLUGIN_ROOT in factory/config.json and templates/config.dotnet.json, added CHANGELOG entry and FactoryConfigTests.cs. Commit 34d42b3 on main."
     }
   ],
-  "outcome": "needs-human",
-  "finishedAt": "2026-12-07T15:04:57.149Z"
+  "outcome": "merged",
+  "finishedAt": "2026-12-07T15:43:12.281Z"
 }
