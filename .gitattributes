@@ -1,0 +1,2 @@
+# The factory CLI parses frontmatter with LF only; keep it LF on Windows checkouts.
+factory/** text eol=lf
