@@ -427,6 +427,46 @@ namespace Slip39.Core.Tests
         }
 
         [Fact]
+        public void Words_AllEntries_AreDistinct()
+        {
+            var words = Wordlist.Words;
+
+            Assert.Equal(1024, words.Count);
+            Assert.Equal(1024, words.Distinct(StringComparer.Ordinal).Count());
+        }
+
+        [Fact]
+        public void Words_FirstFourLetters_AreDistinct()
+        {
+            var words = Wordlist.Words;
+
+            var collisions = words
+                .GroupBy(w => w.Substring(0, 4), StringComparer.Ordinal)
+                .Where(g => g.Count() > 1)
+                .Select(g => $"'{g.Key}': {string.Join(", ", g)}")
+                .ToArray();
+
+            Assert.True(collisions.Length == 0,
+                "Words share a 4-letter prefix: " + string.Join("; ", collisions));
+            Assert.Equal(1024, words.Select(w => w.Substring(0, 4)).Distinct(StringComparer.Ordinal).Count());
+        }
+
+        [Fact]
+        public void Words_EachEntry_IsFourToEightLowercaseAsciiLetters()
+        {
+            var words = Wordlist.Words;
+
+            for (int i = 0; i < words.Count; i++)
+            {
+                var w = words[i];
+                Assert.True(w.Length >= 4 && w.Length <= 8,
+                    $"Word at index {i} ('{w}') has length {w.Length}, expected 4 to 8.");
+                Assert.True(w.All(c => c >= 'a' && c <= 'z'),
+                    $"Word at index {i} ('{w}') contains a character outside a-z.");
+            }
+        }
+
+        [Fact]
         public void Words_ShouldNotContainNullOrEmpty()
         {
             // Act
