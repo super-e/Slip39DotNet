@@ -1,0 +1,13 @@
+{
+  "ticket": "T-002",
+  "title": "Read the split secret from stdin with --secret -",
+  "startedAt": "2026-12-07T14:21:36.591Z",
+  "events": [
+    {
+      "at": "2026-12-07T14:21:36.596Z",
+      "stage": "status",
+      "from": "ready",
+      "to": "specced"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "ticket": "T-004",
+  "title": "Replace the static build badge in README with the real CI badge",
+  "startedAt": "2026-12-07T14:21:37.577Z",
+  "events": [
+    {
+      "at": "2026-12-07T14:21:37.581Z",
+      "stage": "status",
+      "from": "ready",
+      "to": "specced"
+    }
+  ]
+}

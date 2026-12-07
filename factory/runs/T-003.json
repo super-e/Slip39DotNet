@@ -1,0 +1,13 @@
+{
+  "ticket": "T-003",
+  "title": "Test that every wordlist word has a unique 4-letter prefix",
+  "startedAt": "2026-12-07T14:21:37.099Z",
+  "events": [
+    {
+      "at": "2026-12-07T14:21:37.102Z",
+      "stage": "status",
+      "from": "ready",
+      "to": "specced"
+    }
+  ]
+}
