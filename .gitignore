@@ -383,3 +383,7 @@ FodyWeavers.xsd
 .factory/
 factory/evidence/*
 !factory/evidence/.gitkeep
+# The factory plugin ships its CLI entry point in bin/, which the [Bb]in/ rule
+# above would exclude. Without it /factory:init and /factory:run cannot run:
+# both declare allowed-tools: Bash(factory *).
+!.claude/plugins/factory/bin/
