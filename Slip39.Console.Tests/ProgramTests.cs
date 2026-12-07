@@ -1,3 +1,4 @@
+using System.Reflection;
 using Slip39.Core;
 
 namespace Slip39.Console.Tests;
@@ -53,6 +54,31 @@ public class ProgramTests
 
         // A message on stdout is invisible to `cmd 2>errors.log` and mixes into piped output.
         Assert.NotEqual("", result.StdErr.Trim());
+    }
+
+    [Fact]
+    public void Help_ListsVersionOption()
+    {
+        var result = CliRunner.Run("help");
+        Assert.Contains("--version", result.StdOut);
+    }
+
+    [Theory]
+    [InlineData("--version")]
+    [InlineData("version")]
+    public void Version_BothSpellings_PrintNameAndVersionAndSucceed(string arg)
+    {
+        var expected = typeof(Program).Assembly
+            .GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion;
+
+        var result = CliRunner.Run(arg);
+
+        Assert.Equal(Program.ExitSuccess, result.ExitCode);
+        Assert.Equal("", result.StdErr);
+        var text = result.StdOut.Trim();
+        Assert.Equal("slip39 " + expected, text);
+        Assert.DoesNotContain('\n', text);
+        Assert.DoesNotContain('\r', text);
     }
 
     [Fact]

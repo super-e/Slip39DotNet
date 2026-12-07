@@ -1,4 +1,5 @@
 using Slip39.Core;
+using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -66,6 +67,10 @@ static class Program
                     return HandleGenerateCommand(args[1..]);
                 case "split-xpriv":
                     return HandleSplitXprivCommand(args[1..]);
+                case "--version":
+                case "version":
+                    ShowVersion();
+                    return ExitSuccess;
                 case "help":
                     ShowHelp();
                     return ExitSuccess;
@@ -98,6 +103,17 @@ static class Program
         return ExitFailure;
     }
 
+    /// <summary>
+    /// Prints the tool name and the informational version of the Slip39.Console assembly.
+    /// </summary>
+    static void ShowVersion()
+    {
+        var version = typeof(Program).Assembly
+            .GetCustomAttribute<System.Reflection.AssemblyInformationalVersionAttribute>()?.InformationalVersion
+            ?? "unknown";
+        SystemConsole.WriteLine($"slip39 {version}");
+    }
+
     static void ShowHelp()
     {
         SystemConsole.WriteLine("SLIP-0039 Shamir's Secret Sharing Tool");
@@ -112,6 +128,7 @@ static class Program
         SystemConsole.WriteLine("  info       - Display detailed information about a share");
         SystemConsole.WriteLine("  validate   - Validate SLIP-0039 share checksums");
         SystemConsole.WriteLine("  generate   - Generate a random secret and split it");
+        SystemConsole.WriteLine("  version    - Show the version (also: --version)");
         SystemConsole.WriteLine("  help       - Show this help message");
         SystemConsole.WriteLine();
         

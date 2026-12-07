@@ -35,6 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `info` - Display share information
 - `validate` - Validate individual shares
 - `generate` - Generate BIP32 master keys
+- `version` / `--version` - Print the tool name and informational version
 
 ### Testing
 - 100% SLIP-0039 test vector compliance
