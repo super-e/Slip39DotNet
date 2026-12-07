@@ -390,3 +390,6 @@ factory/evidence/*
 
 # Autoharness session state
 .claude/autoharness/
+
+# Git Bash crash dumps
+*.stackdump
