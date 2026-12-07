@@ -60,11 +60,9 @@ process_issue() {
     return
   fi
 
-  local body_file id
-  body_file=$(mktemp)
-  printf '%s\n\nGitHub issue: %s\n' "$body" "$url" >"$body_file"
-  id=$(factory add --title "$title" --body-file "$body_file" --source "github#$number")
-  rm -f "$body_file"
+  local id
+  id=$(printf '%s\n\nGitHub issue: %s\n' "$body" "$url" |
+    factory add --title "$title" --body-stdin --source "github#$number")
   factory commit-ledger "factory: intake github #$number as $id" >/dev/null
 
   gh issue edit "$number" --add-label "$PICKED" >/dev/null

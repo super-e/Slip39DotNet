@@ -10,7 +10,7 @@
 //   next [n]                        JSON list of up to n tickets ready to start
 //   show <id>                       print a ticket, its spec, and its run record
 //   set <id> <status> [note]        move a ticket to a new status
-//   add --title <t> [--body <b>] [--body-file <f>] [--source <s>] [--type <t>]
+//   add --title <t> [--body <b>] [--body-stdin] [--source <s>] [--type <t>]
 //   log <id> <stage> [json]         append an event to the ticket's run record
 //   escalation-check <branch>       hard rules the approver must respect (JSON)
 //   merge <id> <branch>             merge one approved branch (the merge queue)
@@ -18,9 +18,8 @@
 //   report                          yield, rework and escalation numbers
 //
 import { execFileSync, execSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join, relative, isAbsolute } from "node:path";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { parseArgs } from "node:util";
 
 // Run git from a fixed system directory instead of whatever comes first on PATH,
@@ -105,8 +104,9 @@ function parseTicket(file: string): Ticket {
   const rest = raw.slice(end + 4).replace(/^\n/, "");
   const fields: Record<string, string> = {};
   for (const line of head.split("\n")) {
-    const kv = /^(\w+):\s*(.*)$/.exec(line);
-    if (kv) fields[kv[1]] = kv[2].trim();
+    const colon = line.indexOf(":");
+    const key = colon > 0 ? line.slice(0, colon) : "";
+    if (/^\w+$/.test(key)) fields[key] = line.slice(colon + 1).trim();
   }
   const deps = (fields.depends_on ?? "[]").replace(/[[\]]/g, "").split(",").map((s) => s.trim()).filter(Boolean);
   // The id becomes a file name under factory/runs/, so it must not carry a path.
@@ -267,7 +267,7 @@ function add(argv: string[]): void {
     options: {
       title: { type: "string" },
       body: { type: "string" },
-      "body-file": { type: "string" },
+      "body-stdin": { type: "boolean", default: false },
       source: { type: "string", default: "manual" },
       type: { type: "string", default: "feature" },
       priority: { type: "string", default: "3" },
@@ -276,7 +276,9 @@ function add(argv: string[]): void {
   if (!values.title) fail("add needs --title");
   const ids = allTickets().map((t) => Number(t.id.replace("T-", ""))).filter(Number.isFinite);
   const id = `T-${String((ids.length ? Math.max(...ids) : 0) + 1).padStart(3, "0")}`;
-  const body = values["body-file"] ? readBodyFile(values["body-file"]) : (values.body ?? "");
+  // Long bodies come on stdin (fd 0), never from a path: the CLI takes its
+  // arguments from agents, and a path argument would let one read any file.
+  const body = values["body-stdin"] ? readFileSync(0, "utf8") : (values.body ?? "");
   const ticket: Ticket = {
     id,
     title: values.title.replaceAll("\n", " "),
@@ -290,19 +292,6 @@ function add(argv: string[]): void {
   };
   writeTicket(ticket);
   console.log(id);
-}
-
-// --body-file comes from an agent's command line. Only read files inside this
-// repository or the system temp folder (where listen-issues.sh writes them), so a
-// confused or steered agent cannot copy ~/.ssh or similar into a committed ticket.
-function readBodyFile(path: string): string {
-  const real = realpathSync(path);
-  const inside = (dir: string) => {
-    const rel = relative(realpathSync(dir), real);
-    return rel !== "" && !rel.startsWith("..") && !isAbsolute(rel);
-  };
-  if (!inside(ROOT) && !inside(tmpdir())) fail(`--body-file must be inside the repository or ${tmpdir()}`);
-  return readFileSync(real, "utf8");
 }
 
 function log(id: string, stage: string, json?: string): void {

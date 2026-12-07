@@ -19,8 +19,8 @@ codes 0/3/4, report, and the edit hook (blocking with exit 2, skipping before re
 Not verified here: a live `/factory:run` with real agents, and a real `dotnet` build.
 
 ## SonarCloud fixes (PR #32 review)
-- `--body-file` is read only from inside the repo or the system temp folder (was: any path an agent passed).
+- `--body-file` removed: `add --body-stdin` reads the body from stdin, so the CLI never opens a path an agent passes (was: any file, e.g. ~/.ssh, could be copied into a committed ticket). `listen-issues.sh` pipes the issue body.
 - Ticket ids must match `T-<digits>`, so an id can never become a path under `factory/runs/`.
-- Frontmatter parsed with `indexOf` instead of a lazy backtracking regex.
+- Frontmatter and its `key: value` lines parsed with `indexOf` instead of backtracking regexes.
 - git runs from a fixed system path (`/usr/bin`, `/usr/local/bin`, `/opt/homebrew/bin`), override with `FACTORY_GIT`.
 - Small cleanups: `TERMINAL` is a `Set`, `replaceAll`, `String.raw`, `RegExp.exec`, escalation check split into helpers, default `case` in `listen-issues.sh`.
