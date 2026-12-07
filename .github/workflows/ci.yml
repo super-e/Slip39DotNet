@@ -281,6 +281,10 @@ jobs:
         name: opencover-coverage
         path: coverage
 
+    # .claude/** is the vendored AI-factory tooling (TypeScript and shell run on a developer's
+    # machine, never shipped in the NuGet package or the CLI). It is still analysed for bugs and
+    # vulnerabilities; it is only left out of the coverage requirement, which no xUnit run can meet.
+    #
     # SonarScanner for .NET, not the generic CLI scanner the `sonarcloud-github-action` runs.
     # C# analysis happens inside MSBuild: `begin` installs the analyzers, the build produces the
     # analysis output, `end` uploads it. The CLI scanner never sees a single C# file, so the job
@@ -300,7 +304,8 @@ jobs:
           /o:"${{ env.SONAR_ORGANIZATION }}" \
           /d:sonar.token="$SONAR_TOKEN" \
           /d:sonar.host.url="${{ env.SONAR_HOST_URL }}" \
-          /d:sonar.cs.opencover.reportsPaths="coverage/**/coverage.opencover.xml"
+          /d:sonar.cs.opencover.reportsPaths="coverage/**/coverage.opencover.xml" \
+          /d:sonar.coverage.exclusions=".claude/**"
 
     # --no-incremental on purpose: the scanner can only see code MSBuild actually compiles, and
     # an incremental build that skips an up-to-date project would silently drop it from the

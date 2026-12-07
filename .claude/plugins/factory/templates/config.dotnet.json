@@ -1,0 +1,38 @@
+{
+  "defaultBranch": "main",
+  "maxParallel": 2,
+  "maxRounds": 2,
+  "commands": {
+    "setup": "dotnet restore --locked-mode",
+    "check": "dotnet build --no-restore -warnaserror -nologo -v q && dotnet test --no-build --nologo -v q --filter \"Category!=E2E\"",
+    "e2e": "dotnet test --no-build --nologo -v q --filter \"Category=E2E\"",
+    "screenshot": "true"
+  },
+  "editChecks": {
+    "*.cs": "${CLAUDE_PLUGIN_ROOT}/scripts/dotnet-edit-check.sh {file}"
+  },
+  "alwaysEscalate": [
+    ".claude/",
+    ".claude-plugin/",
+    "factory/",
+    ".github/",
+    "**/*.csproj",
+    "**/*.sln",
+    "**/*.slnx",
+    "Directory.Build.props",
+    "Directory.Build.targets",
+    "Directory.Packages.props",
+    "global.json",
+    "nuget.config",
+    "**/packages.lock.json",
+    "**/appsettings*.json",
+    "**/Migrations/",
+    "**/Dockerfile",
+    "**/docker-compose*.yml",
+    "**/compose*.yml",
+    "**/*Auth*/**",
+    "**/*Security*/**",
+    "**/*Crypto*/**"
+  ],
+  "maxDiffLines": 300
+}

@@ -1,0 +1,17 @@
+{
+  "name": "factory",
+  "version": "1.0.0-dotnet.1",
+  "description": "An AI software factory for Claude Code: tickets go in, specs, parallel builds in git worktrees, independent inspection, an approval gate and a merge queue, tested code comes out on main. Fork with .NET support (glob escalation rules, per-project C# edit check, .NET templates) and hardened issue intake.",
+  "author": {
+    "name": "patchy631 (upstream), super-e (fork)"
+  },
+  "repository": "https://github.com/patchy631/ai-software-factory",
+  "license": "MIT",
+  "keywords": [
+    "factory",
+    "agents",
+    "worktrees",
+    "merge-queue",
+    "automation"
+  ]
+}
