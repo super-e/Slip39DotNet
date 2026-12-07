@@ -9,7 +9,7 @@
     "screenshot": "true"
   },
   "editChecks": {
-    "*.cs": "${CLAUDE_PLUGIN_ROOT}/scripts/dotnet-edit-check.sh {file}"
+    "*.cs": "\"${CLAUDE_PLUGIN_ROOT}/scripts/dotnet-edit-check.sh\" {file}"
   },
   "alwaysEscalate": [
     ".claude/",

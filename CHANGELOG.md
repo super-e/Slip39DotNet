@@ -85,6 +85,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Installation and setup guides
 
 ### Fixed
+- The `*.cs` editChecks command in `factory/config.json` and
+  `templates/config.dotnet.json` now quotes `CLAUDE_PLUGIN_ROOT`. Unquoted, a
+  checkout path containing a space word-split the command and the per-edit
+  check failed with "No such file or directory" instead of running.
 - Removed a comment in the `code-quality` job stating that no coverage is fed to Sonar. It
   predates the OpenCover hand-off and contradicted the three steps directly above it, which
   download the `test` job's report and pass it to the scanner.
