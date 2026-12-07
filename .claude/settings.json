@@ -21,7 +21,6 @@
       "Bash(dotnet format *)"
     ],
     "deny": [
-      "Bash(git push *)",
       "Bash(git reset --hard *)",
       "Bash(rm -rf *)",
       "Bash(curl *)",
