@@ -387,3 +387,6 @@ factory/evidence/*
 # above would exclude. Without it /factory:init and /factory:run cannot run:
 # both declare allowed-tools: Bash(factory *).
 !.claude/plugins/factory/bin/
+
+# Autoharness session state
+.claude/autoharness/
