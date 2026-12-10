@@ -140,12 +140,18 @@ function writeTicket(t: Ticket): void {
   writeFileSync(t.file, `${front}${t.body}\n`);
 }
 
+// Ticket ids compare by number, not as text: T-1000 comes after T-999, not
+// between T-100 and T-101.
+function byId(a: string, b: string): number {
+  return a.localeCompare(b, "en", { numeric: true });
+}
+
 function allTickets(): Ticket[] {
   if (!existsSync(TICKETS)) return [];
   return readdirSync(TICKETS)
     .filter((f) => f.endsWith(".md"))
     .map((f) => parseTicket(join(TICKETS, f)))
-    .sort((a, b) => a.id.localeCompare(b.id));
+    .sort((a, b) => byId(a.id, b.id));
 }
 
 function getTicket(id: string): Ticket {
@@ -237,7 +243,7 @@ function next(n: number): void {
   const merged = new Set(tickets.filter((t) => t.status === "merged").map((t) => t.id));
   const ready = tickets
     .filter((t) => t.status === "ready" && t.depends_on.every((d) => merged.has(d)))
-    .sort((a, b) => a.priority - b.priority || a.id.localeCompare(b.id))
+    .sort((a, b) => a.priority - b.priority || byId(a.id, b.id))
     .slice(0, n)
     .map(({ id, title, type, priority, file }) => ({ id, title, type, priority, file: file.replace(`${ROOT}/`, "") }));
   console.log(JSON.stringify(ready, null, 2));
@@ -414,7 +420,8 @@ function report(): void {
   if (!existsSync(RUNS)) return console.log("no runs yet");
   const runs = readdirSync(RUNS)
     .filter((f) => /^T-\d+\.json$/.test(f))
-    .map((f) => JSON.parse(readFileSync(join(RUNS, f), "utf8")) as RunRecord);
+    .map((f) => JSON.parse(readFileSync(join(RUNS, f), "utf8")) as RunRecord)
+    .sort((a, b) => byId(a.ticket, b.ticket));
   if (!runs.length) return console.log("no runs yet");
 
   const rows = runs.map((r) => {

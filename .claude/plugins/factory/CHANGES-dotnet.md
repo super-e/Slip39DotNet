@@ -24,3 +24,6 @@ Not verified here: a live `/factory:run` with real agents, and a real `dotnet` b
 - Frontmatter and its `key: value` lines parsed with `indexOf` instead of backtracking regexes.
 - git runs from a fixed system path (`/usr/bin`, `/usr/local/bin`, `/opt/homebrew/bin`), override with `FACTORY_GIT`.
 - Small cleanups: `TERMINAL` is a `Set`, `replaceAll`, `String.raw`, `RegExp.exec`, escalation check split into helpers, default `case` in `listen-issues.sh`.
+
+## Numeric ticket order
+- Ticket ids sort by number (`localeCompare` with `numeric: true`) in `board`, `next` and `report`, so T-1000 comes after T-999 instead of between T-100 and T-101. `add` already went past T-999.
