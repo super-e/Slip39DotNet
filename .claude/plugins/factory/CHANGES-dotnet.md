@@ -27,3 +27,10 @@ Not verified here: a live `/factory:run` with real agents, and a real `dotnet` b
 
 ## Numeric ticket order
 - Ticket ids sort by number (`localeCompare` with `numeric: true`) in `board`, `next` and `report`, so T-1000 comes after T-999 instead of between T-100 and T-101. `add` already went past T-999.
+
+## Learned from the first pilot run (Slip39DotNet, T-001..T-006)
+- New `inspection` check type in spec-writer and evaluator, for changes with no runtime behaviour.
+- `CLAUDE.md` and `AGENTS.md` added to the default `alwaysEscalate` (templates and `/factory:init`).
+- .NET template `check` no longer uses `--no-restore` (the merge queue runs it on the main checkout).
+- Ticket frontmatter parsing tolerates CRLF.
+- `templates/CLAUDE.dotnet.md` rewritten: check types, no document-asserting tests, line endings.

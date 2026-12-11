@@ -4,7 +4,7 @@
   "maxRounds": 2,
   "commands": {
     "setup": "dotnet restore",
-    "check": "dotnet build --no-restore -nologo -v q && dotnet test --no-build --nologo -v q",
+    "check": "dotnet build -nologo -v q && dotnet test --no-build --nologo -v q",
     "e2e": "true",
     "screenshot": "true"
   },
@@ -14,6 +14,9 @@
   "alwaysEscalate": [
     ".claude/",
     "factory/",
+    ".gitattributes",
+    "AGENTS.md",
+    "CLAUDE.md",
     ".github/",
     "**/*.csproj",
     "*.sln",

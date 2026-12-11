@@ -25,7 +25,7 @@ agent can check without asking you.
 One or two sentences on what changes for the user.
 
 ## Acceptance criteria
-1. <observable behavior> (check: unit test | e2e test | screenshot)
+1. <observable behavior> (check: unit test | e2e test | screenshot | inspection)
 2. ...
 
 ## Out of scope
@@ -41,6 +41,11 @@ no | yes, <the decision a person has to make>
 ## Rules
 
 - Three to six acceptance criteria. Each one names how it will be checked.
+  Use only the check types CLAUDE.md allows for this repository.
+- Use `inspection` for changes with no runtime behavior (docs, ignore files,
+  comments, config). Name the exact command the evaluator will run and the
+  output it expects. Do not ask for tests that assert on documentation or
+  repository files: they test text, not the product.
 - Visual criteria say what should be visible in a screenshot
   ("each tag renders as a colored chip"), not how it is implemented.
 - Do not write code and do not edit any file except the spec.

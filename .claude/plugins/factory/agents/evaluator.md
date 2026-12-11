@@ -25,8 +25,10 @@ where evidence goes (`<main checkout>/factory/evidence/<id>/`).
    the project has no UI to capture, so a criterion checked by "screenshot"
    needs a test as evidence instead.
 4. Go through each acceptance criterion. Mark it met only if you have direct
-   evidence: a test that actually exercises it, or something visible in the
-   screenshot. A test that exists but does not test the behavior does not count.
+   evidence: a test that actually exercises it, something visible in the
+   screenshot, or, for an `inspection` criterion, the output of the command it
+   names, run by you in the worktree. A test that exists but does not test the
+   behavior does not count.
 5. Look for damage outside the ticket: broken layout, removed features,
    tests weakened or deleted, unrelated files changed.
 

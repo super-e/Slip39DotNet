@@ -80,8 +80,8 @@ config.
 
 - **alwaysEscalate**: path prefixes where a wrong merge is expensive: auth,
   billing, infrastructure, CI config (`.github/`), dependency manifests and
-  lockfiles, plus `.claude/` and `factory/` so the line can't change its own
-  rules. Look at the actual tree and use real paths.
+  lockfiles, plus `.claude/`, `factory/`, `CLAUDE.md` and `AGENTS.md` so the
+  line can't change its own rules (every agent reads CLAUDE.md as its rulebook). Look at the actual tree and use real paths.
 - **migrations**: if schema changes live in one directory of SQL files, set
   `{ "path": "<dir>/", "destructive": "\\b(DROP|RENAME|DELETE)\\b" }`. New
   additive migrations then merge on their own, while edits to existing ones or
@@ -106,7 +106,9 @@ file you will create or change. Ask once for confirmation, then:
 4. Make sure `.gitignore` contains `.claude/worktrees/`, `.factory/`,
    `factory/evidence/*` and `!factory/evidence/.gitkeep`.
 5. If there is no `CLAUDE.md`, offer to write a short one with the stack, the
-   commands, the layout and the conventions a builder must follow. Every
+   commands, the layout and the conventions a builder must follow. It must also
+   say which check types specs may use (unit test, e2e test, screenshot,
+   inspection) given the commands found, and that agents never edit it. Every
    station reads it. If one exists, check it names the commands and suggest
    additions instead of rewriting it.
 

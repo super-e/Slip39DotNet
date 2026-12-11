@@ -96,7 +96,7 @@ const config = JSON.parse(readFileSync(CONFIG_PATH, "utf8")) as Config;
 // ---------- tickets ----------
 
 function parseTicket(file: string): Ticket {
-  const raw = readFileSync(file, "utf8");
+  const raw = readFileSync(file, "utf8").replaceAll("\r\n", "\n"); // Windows checkouts
   // Split the frontmatter with indexOf rather than a lazy regex: linear time on any input.
   const end = raw.startsWith("---\n") ? raw.indexOf("\n---", 3) : -1;
   if (end < 0) throw new Error(`${file} has no frontmatter`);
