@@ -8,7 +8,16 @@ can't settle on its own.
 
 The full guide is the [repository README](../../README.md).
 
-## Install
+## Install this fork (vendored)
+
+Copy this folder into the repository as `.claude/plugins/factory/` (keep
+`bin/factory` executable and committed), then start Claude Code with
+`claude --plugin-dir .claude/plugins/factory` and run `/factory:init`. In a
+repository that already has the factory, copy the new folder over the old one
+and run `/factory:init` again: it upgrades instead of rewriting (section 7 of
+the skill).
+
+## Install upstream
 
 From the root of your repository:
 

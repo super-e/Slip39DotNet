@@ -15,5 +15,6 @@
     "CLAUDE.md",
     "AGENTS.md"
   ],
-  "maxDiffLines": 400
+  "maxDiffLines": 400,
+  "diffLinesExclude": []
 }

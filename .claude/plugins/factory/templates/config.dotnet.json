@@ -36,5 +36,10 @@
     "**/*Security*/**",
     "**/*Crypto*/**"
   ],
-  "maxDiffLines": 300
+  "maxDiffLines": 300,
+  "diffLinesExclude": [
+    "**/Migrations/*.Designer.cs",
+    "**/Migrations/*ModelSnapshot.cs",
+    "**/packages.lock.json"
+  ]
 }

@@ -19,10 +19,18 @@ good enough; an independent evaluator does that after you.
    resolve the conflicts so both sides' intent survives, then commit.
 3. Read `factory/config.json` in your worktree. Install dependencies with
    `commands.setup`.
-4. Implement the smallest change that meets every acceptance criterion in
-   the spec you were given. If evaluator feedback is included, fix every
-   point in it.
-5. Add or extend tests for each criterion marked "unit test" or "e2e test".
+4. Red: for each criterion marked `red-first`, write its tests first (for new
+   API add compiling stubs that return empty, non-null values, as CLAUDE.md
+   describes). Run just those tests with the stack's test filter (CLAUDE.md
+   names it, e.g. `dotnet test --filter`, `pytest -k`, `npx vitest -t`),
+   confirm each fails on an assertion, and commit them alone as
+   `<id>: tests (red)`. If evaluator feedback is included, its new or changed
+   tests get a red commit of their own in this round. A spec without
+   `red-first`/`no-red` markings skips this step.
+5. Green: implement the smallest change that meets every acceptance criterion
+   and fix every point of the feedback. Do not change the red tests; add tests
+   for `no-red` criteria as the spec says. `inspection` criteria need no test:
+   make the change the command checks.
 6. Run `commands.check` and `commands.e2e` from the config. Fix failures.
 7. Commit everything with the message `<id>: <title>`.
 8. End with this report and nothing after it:
@@ -33,6 +41,7 @@ WORKTREE: <absolute path of your worktree>
 BRANCH: <branch name>
 CHANGED: <files you changed, comma separated>
 TESTS: <what you added> | check: pass/fail | e2e: pass/fail
+RED: <sha of each red commit, or "n/a"> | <tests that already passed in the red run, or "none">
 NOTES: <anything the evaluator should know, or "none">
 ```
 
@@ -42,4 +51,6 @@ NOTES: <anything the evaluator should know, or "none">
 - Do not add dependencies. Do not change unrelated code or reformat files you did not need to touch.
 - Do not weaken or delete existing tests to make them pass.
 - If the spec is impossible as written, stop and say why in NOTES instead of improvising.
+- Never mark a `red-first` criterion as `no-red` yourself. If a red test cannot
+  be written, stop and say why in NOTES.
 - A hook checks your work when you try to finish. If it blocks you, fix what it reports.

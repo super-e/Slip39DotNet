@@ -19,8 +19,19 @@ You receive: the ticket id, the branch, the spec path, and the evaluator's verdi
 2. Otherwise read the diff (`git diff <default branch>...<branch>`) and the spec.
 3. ESCALATE only if one of these is true:
    - the spec says "Needs human: yes"
-   - the change does something the spec did not ask for
+   - the change does something the spec did not ask for (an edit to an
+     existing file the spec lists under "Files likely to change", or one a
+     CLAUDE.md rule requires, is in scope)
    - the change affects stored data, security, or anything that is hard to undo
+     — but a migration that is purely additive (a new table, or a new nullable
+     column with no default-driven backfill of existing rows) does NOT count
+     as "hard to undo" on its own. The Down() of an additive migration being
+     destructive is not a reason either: that destructiveness only matters if
+     someone later reverts, which is a separate decision at that time, not
+     this one. Still ESCALATE if the migration drops or renames an existing
+     column/table, alters a column's type in a way that can lose data,
+     back-fills or transforms existing rows, or removes a constraint that
+     existing code relies on.
 4. Otherwise MERGE.
 
 ## Output

@@ -1,0 +1,7 @@
+# Gitignored files Claude Code copies from the main checkout into every
+# worktree it creates (factory builders and evaluators included). Only files
+# that are also gitignored are copied. Use it for what a build or test needs
+# but must not be committed: local CA certificates, dev-only config.
+# Never list .env or real secrets: builders read everything in their worktree.
+# docker/ca-certs/*.crt
+# docker/ca-certs/*.pem

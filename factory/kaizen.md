@@ -20,3 +20,7 @@ plugin's agents, skills and hooks.
   checkout that had never been restored. Dropped `--no-restore` from `check`.
 - 2026-12-11: ticket frontmatter with CRLF line endings broke the CLI on Windows; the CLI now
   normalises CRLF (the `factory/** eol=lf` rule in .gitattributes stays as a second guard).
+- 2026-12-12: synced the blueprint with what the salva-scheduler line learned (about 29 of 128
+  evaluator FAILs there were weak assertions): red-first specs/builds/evaluation, approver
+  scope for forced edits, `diffLinesExclude`, no two migration tickets per batch, worktree
+  permissions for the evaluator's red-commit check. CLAUDE.md gained the red-first rules.

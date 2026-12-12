@@ -23,6 +23,8 @@ repeats a mistake, add one sentence here and a line in `factory/kaizen.md`.
 - setup: `dotnet restore`
 - check: `dotnet build -nologo -v q && dotnet test --no-build --nologo -v q`
 - e2e and screenshot: none (`true`). There is no UI.
+- one test: `dotnet test --no-build --filter "FullyQualifiedName~<Class>.<Method>"`
+- Commands run in bash (Git Bash on Windows): never cmd syntax.
 
 ## How acceptance criteria are checked (spec writer, evaluator)
 Use only these check types in a spec:
@@ -61,7 +63,24 @@ edit them): the spec writer sets "Needs human: yes" straight away.
   buffers with `CryptographicOperations.ZeroMemory` when done.
 - No network access in tests, no randomness in assertions (inject or seed it).
 
+## Tests (red-first)
+- For each criterion the spec marks `red-first`, commit the new tests alone as
+  `<id>: tests (red)` before the implementation, run them and see them fail on an assertion.
+  - New API: the red commit also holds compiling stubs that return an empty, non-null value.
+    Never `null`, never `NotImplementedException`: the failure must be an assertion message.
+  - Change to existing behaviour or a bug fix: the red commit holds the tests only.
+  - Do not change a red-commit test later; if it was wrong, say why in NOTES.
+  - Each rework round puts its new or changed tests in a red commit of its own.
+- No always-true assertions, no assertion implied by an earlier one in the same test,
+  no length checks on the test's own literal arrays.
+- Do not edit an existing test unless the spec lists the edit.
+- Flaky failure: save the first failing output, rerun once, report both runs.
+- Where a spec disagrees with this file, the spec wins for that ticket except for the
+  cryptography hard rules; report the conflict in NOTES.
+
 ## Definition of done
-- Every behavioural criterion has a unit test that fails on `main` and passes after the change;
-  every inspection criterion holds when the evaluator runs its command.
+- Every `red-first` criterion has a test in a `<id>: tests (red)` commit that fails there on
+  an assertion and passes at HEAD; every `no-red` criterion has the evidence its spec names;
+  every inspection criterion holds when the evaluator runs its command. A spec without these
+  markings: every behavioural criterion has a unit test that fails on `main` and passes after.
 - `check` passes in the worktree; work is committed as `<ticket id>: <title>`.

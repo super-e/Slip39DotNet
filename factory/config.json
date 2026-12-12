@@ -36,5 +36,6 @@
     "Slip39.Core/Bip32MasterKey.cs",
     "Slip39.Core/Slip39Passphrase.cs"
   ],
-  "maxDiffLines": 300
+  "maxDiffLines": 300,
+  "diffLinesExclude": []
 }

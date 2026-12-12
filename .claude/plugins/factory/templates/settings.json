@@ -12,6 +12,8 @@
       "Bash(git branch *)",
       "Bash(git rev-parse *)",
       "Bash(git worktree list *)",
+      "Bash(git worktree add --detach *)",
+      "Bash(git worktree remove *)",
       "Bash(ls *)",
       "Bash(cat *)",
       "Bash(mkdir *)",
@@ -22,6 +24,7 @@
     ],
     "deny": [
       "Bash(git push *)",
+      "Bash(git -C * push *)",
       "Bash(git reset --hard *)",
       "Bash(rm -rf *)",
       "Bash(curl *)",

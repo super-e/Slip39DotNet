@@ -47,6 +47,11 @@ Then for each ticket:
 - If the spec says "Needs human: yes", run `set <id> needs-human "<reason>"` and drop it.
 - Otherwise run `set <id> specced`.
 
+Do not build two tickets in the same batch whose specs both add a database
+migration (or both edit the same registration file, such as the DbContext):
+the second one always conflicts at merge. Keep the highest priority one, run
+`set <id> ready` for the others, and they go in a later batch.
+
 Commit the specs so every worktree starts with them:
 `factory commit-ledger "factory: specs for <ids>"`
 
