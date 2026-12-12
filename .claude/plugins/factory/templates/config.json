@@ -11,7 +11,10 @@
   "editChecks": {},
   "alwaysEscalate": [
     ".claude/",
-    "factory/"
+    "factory/",
+    "CLAUDE.md",
+    "AGENTS.md"
   ],
-  "maxDiffLines": 400
+  "maxDiffLines": 400,
+  "diffLinesExclude": []
 }

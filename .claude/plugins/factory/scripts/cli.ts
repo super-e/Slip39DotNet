@@ -56,6 +56,9 @@ interface Config {
   commands: { setup: string; check: string; e2e: string; screenshot: string };
   alwaysEscalate: string[];
   maxDiffLines: number;
+  // Generated files (EF Core migration designers, model snapshots, lock files)
+  // that do not count toward maxDiffLines. Same pattern rules as alwaysEscalate.
+  diffLinesExclude?: string[];
   migrations?: { path: string; destructive: string };
 }
 
@@ -96,7 +99,7 @@ const config = JSON.parse(readFileSync(CONFIG_PATH, "utf8")) as Config;
 // ---------- tickets ----------
 
 function parseTicket(file: string): Ticket {
-  const raw = readFileSync(file, "utf8");
+  const raw = readFileSync(file, "utf8").replaceAll("\r\n", "\n"); // Windows checkouts
   // Split the frontmatter with indexOf rather than a lazy regex: linear time on any input.
   const end = raw.startsWith("---\n") ? raw.indexOf("\n---", 3) : -1;
   if (end < 0) throw new Error(`${file} has no frontmatter`);
@@ -325,10 +328,16 @@ function globToRegExp(glob: string): RegExp {
   return new RegExp(`^${re}$`);
 }
 
+function matchesPattern(p: string, path: string): boolean {
+  return /[*?]/.test(p) ? globToRegExp(p).test(path) : path === p || path.startsWith(p);
+}
+
 function protectedBy(path: string): string | undefined {
-  return config.alwaysEscalate.find((p) =>
-    /[*?]/.test(p) ? globToRegExp(p).test(path) : path === p || path.startsWith(p),
-  );
+  return config.alwaysEscalate.find((p) => matchesPattern(p, path));
+}
+
+function excludedFromSize(path: string): boolean {
+  return (config.diffLinesExclude ?? []).some((p) => matchesPattern(p, path));
 }
 
 function escalationCheck(branch: string): void {
@@ -337,15 +346,20 @@ function escalationCheck(branch: string): void {
   // pass the rules, or moving a file out of (or into) a protected folder
   // would slip through.
   const files = git(["diff", "--name-status", "-M", `${base}...${branch}`]).out.split("\n").filter(Boolean);
-  const numstat = git(["diff", "--numstat", `${base}...${branch}`]).out.split("\n").filter(Boolean);
-  const lines = numstat.reduce((sum, row) => {
-    const [a, d] = row.split("\t");
-    return sum + (Number(a) || 0) + (Number(d) || 0);
-  }, 0);
+  // --no-renames keeps one plain path per row, so exclusions match reliably.
+  const numstat = git(["diff", "--numstat", "--no-renames", `${base}...${branch}`]).out.split("\n").filter(Boolean);
+  let lines = 0;
+  let excludedLines = 0;
+  for (const row of numstat) {
+    const [a, d, path] = row.split("\t");
+    const n = (Number(a) || 0) + (Number(d) || 0);
+    if (excludedFromSize(path)) excludedLines += n;
+    else lines += n;
+  }
   const reasons = files.flatMap((row) => rowRisks(row, branch));
   if (lines > config.maxDiffLines) reasons.push(`diff is ${lines} lines (limit ${config.maxDiffLines})`);
   const unique = [...new Set(reasons)];
-  console.log(JSON.stringify({ branch, files: files.length, diffLines: lines, mustEscalate: unique.length > 0, reasons: unique }, null, 2));
+  console.log(JSON.stringify({ branch, files: files.length, diffLines: lines, excludedLines, mustEscalate: unique.length > 0, reasons: unique }, null, 2));
 }
 
 function rowRisks(row: string, branch: string): string[] {
